@@ -1,0 +1,19 @@
+# org-rag configuration. Copy to ./.org-rag.toml (per-vault) or
+# ~/.config/org-rag/config.toml (global). The local file wins.
+# Resolution order for the vault: --vault flag > ORG_RAG_VAULT env var >
+# ./.org-rag.toml > ~/.config/org-rag/config.toml > ~/org.
+
+vault_path = "~/org"
+db_path = "~/.local/share/org-rag/index.db"
+file_extensions = [".org", ".md", ".markdown"]
+
+# auto | org-roam | denote | obsidian | plain
+# auto detects from vault contents; several backends can coexist.
+note_backend = "auto"
+
+# any model supported by fastembed
+embed_model = "BAAI/bge-small-en-v1.5"
+
+[generate]
+backend = "ollama"
+model = "llama3.2:3b"

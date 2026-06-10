@@ -149,8 +149,12 @@ class Retriever:
         """Incoming links of a note (normalized node_ids)."""
         return self.store.backlinks_of(node_id)
 
+    def chunks_of(self, node_id: str) -> list[Chunk]:
+        """All chunks of a note, title/preamble chunk first."""
+        return self.store.get_chunks_by_node(node_id)
+
     def node_title(self, node_id: str) -> str | None:
-        chunks = self.store.get_chunks_by_node(node_id)
+        chunks = self.chunks_of(node_id)
         return chunks[0].title if chunks else None
 
 

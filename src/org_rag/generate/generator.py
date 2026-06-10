@@ -25,12 +25,21 @@ def ollama_chat(
     messages: list[dict], model: str, base_url: str = DEFAULT_BASE_URL
 ) -> str:
     """Minimal Ollama chat call, shared by the generate and agent layers."""
-    response = httpx.post(
-        f"{base_url}/api/chat",
-        json={"model": model, "messages": messages, "stream": False},
-        timeout=600.0,  # local CPU inference can take minutes
-    )
-    response.raise_for_status()
+    try:
+        response = httpx.post(
+            f"{base_url}/api/chat",
+            json={"model": model, "messages": messages, "stream": False},
+            timeout=600.0,  # local CPU inference can take minutes
+        )
+        response.raise_for_status()
+    except httpx.ConnectError as exc:
+        raise RuntimeError(f"cannot reach Ollama at {base_url}; is it running?") from exc
+    except httpx.HTTPStatusError as exc:
+        try:
+            detail = exc.response.json()["error"]
+        except (ValueError, KeyError):
+            detail = exc.response.text
+        raise RuntimeError(f"Ollama error: {detail}") from exc
     return response.json()["message"]["content"]
 
 

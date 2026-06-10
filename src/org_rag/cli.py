@@ -17,6 +17,16 @@ _BACKEND_OPT = typer.Option(
 )
 
 
+def _fail_on_runtime_error(fn):
+    """Expected operational failures (no index, Ollama down) exit with a
+    short message instead of a traceback."""
+    try:
+        return fn()
+    except RuntimeError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1)
+
+
 @app.command()
 def index(
     vault: str = _VAULT_OPT,
@@ -44,7 +54,9 @@ def query(
     """Semantic search with link-graph expansion. No LLM involved."""
     config = load_config(vault, backend)
     retriever = Retriever(config)
-    results = retriever.query(question, k=k, expand_graph=not no_expand, hops=hops)
+    results = _fail_on_runtime_error(
+        lambda: retriever.query(question, k=k, expand_graph=not no_expand, hops=hops)
+    )
     if not results:
         typer.echo("no results")
         raise typer.Exit()
@@ -82,7 +94,7 @@ def ask(
         backend=config.generate_backend,
         model=model or config.generate_model,
     )
-    answer = generator.answer(question, k=k)
+    answer = _fail_on_runtime_error(lambda: generator.answer(question, k=k))
     typer.echo(answer.text)
     typer.echo("\nsources:")
     for hit in answer.sources:
@@ -105,11 +117,13 @@ def agent(
         typer.echo(f"the agent layer is not installed: {exc}", err=True)
         typer.echo('install with: pip install "org-rag[agent]"', err=True)
         raise typer.Exit(1)
-    answer = run_agent(
-        question,
-        Retriever(config),
-        model=model or config.generate_model,
-        max_hops=max_hops,
+    answer = _fail_on_runtime_error(
+        lambda: run_agent(
+            question,
+            Retriever(config),
+            model=model or config.generate_model,
+            max_hops=max_hops,
+        )
     )
     typer.echo(answer.text)
     typer.echo("\nsources:")

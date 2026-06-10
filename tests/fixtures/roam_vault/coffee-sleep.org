@@ -1,0 +1,8 @@
+:PROPERTIES:
+:ID: 22222222-2222-2222-2222-222222222222
+:END:
+#+title: Coffee and Sleep
+#+filetags: :health:
+
+Caffeine has a six hour half-life and blocks adenosine receptors.
+A remedy that worked is recorded in [[id:33333333-3333-3333-3333-333333333333][the daily journal]].

@@ -1,0 +1,7 @@
+#+title:      2026-01-12
+#+identifier: 20260112T100000
+#+filetags:   :journal:
+
+* TODO Switch to decaf after lunch
+SCHEDULED: <2026-01-13 Tue>
+Tried decaf after midday, fell asleep noticeably faster.

@@ -1,0 +1,8 @@
+:PROPERTIES:
+:ID: 33333333-3333-3333-3333-333333333333
+:END:
+#+title: 2026-01-15
+
+* TODO Switch to decaf after lunch
+SCHEDULED: <2026-01-16 Fri>
+Tried decaf after midday, fell asleep noticeably faster.

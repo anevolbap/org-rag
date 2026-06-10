@@ -1,0 +1,8 @@
+:PROPERTIES:
+:ID: 44444444-4444-4444-4444-444444444444
+:END:
+#+title: Deep Work
+#+filetags: :productivity:
+
+Long focus blocks need rested attention, which depends on [[id:11111111-1111-1111-1111-111111111111][Sleep Hygiene]].
+Uninterrupted morning blocks of ninety minutes work best.

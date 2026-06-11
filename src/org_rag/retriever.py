@@ -17,6 +17,8 @@ from .store import Store
 
 Embedder = Callable[[list[str]], list[list[float]]]
 
+_EMBED_BATCH = 32  # chunks per embedder call, granularity of progress reports
+
 
 @dataclass
 class IndexStats:
@@ -47,11 +49,18 @@ class Retriever:
         self.embedder = embedder or FastEmbedEmbedder(config.embed_model)
         self.store = Store(config.db_path)
 
-    def index(self, rebuild: bool = False) -> IndexStats:
+    def index(
+        self,
+        rebuild: bool = False,
+        on_progress: Callable[[int, int], None] | None = None,
+    ) -> IndexStats:
         """parse_vault → embed → store. Incremental: unchanged files (by
         content hash) keep their vectors. The title_index is global, so the
         whole vault is re-parsed each run (cheap), but only changed files
         are re-embedded (expensive part).
+
+        on_progress, if given, is called as on_progress(done, total) after
+        each embedded batch of chunks.
         """
         if rebuild:
             self.store.clear()
@@ -70,7 +79,12 @@ class Retriever:
         to_embed = [c for c in chunks if c.file_path in changed]
         embeddings: dict[str, list[float]] = {}
         if to_embed:
-            vectors = self.embedder([_embed_text(c) for c in to_embed])
+            texts = [_embed_text(c) for c in to_embed]
+            vectors: list[list[float]] = []
+            for start in range(0, len(texts), _EMBED_BATCH):
+                vectors.extend(self.embedder(texts[start : start + _EMBED_BATCH]))
+                if on_progress:
+                    on_progress(len(vectors), len(texts))
             self.store.ensure_vec_table(dim=len(vectors[0]))
             embeddings = {c.chunk_id: v for c, v in zip(to_embed, vectors)}
 

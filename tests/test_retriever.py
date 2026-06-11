@@ -58,6 +58,20 @@ def test_index_detects_changed_and_deleted_files(tmp_path, embedder):
     assert retriever.store.get_chunks_by_node("33333333-3333-3333-3333-333333333333") == []
 
 
+def test_index_reports_progress(tmp_path, embedder):
+    retriever = Retriever(make_config("roam_vault", tmp_path), embedder=embedder)
+    calls = []
+    stats = retriever.index(on_progress=lambda done, total: calls.append((done, total)))
+    assert calls
+    assert all(total == stats.embedded_chunks for _, total in calls)
+    assert [done for done, _ in calls] == sorted({done for done, _ in calls})
+    assert calls[-1] == (stats.embedded_chunks, stats.embedded_chunks)
+
+    calls.clear()
+    retriever.index(on_progress=lambda done, total: calls.append((done, total)))
+    assert calls == []  # nothing changed, nothing embedded, no reports
+
+
 def test_query_before_index_raises(tmp_path, embedder):
     retriever = Retriever(make_config("roam_vault", tmp_path), embedder=embedder)
     with pytest.raises(RuntimeError, match="index"):

@@ -17,6 +17,17 @@ _BACKEND_OPT = typer.Option(
 )
 
 
+def _progress_bar(done: int, total: int) -> None:
+    """Single-line embedding progress: bar, percentage, chunk counts."""
+    width = 30
+    filled = width * done // total
+    typer.echo(
+        f"\rembedding [{'#' * filled}{'.' * (width - filled)}] "
+        f"{100 * done // total:3d}% ({done}/{total} chunks)",
+        nl=done == total,
+    )
+
+
 def _fail_on_runtime_error(fn):
     """Expected operational failures (no index, Ollama down) exit with a
     short message instead of a traceback."""
@@ -35,7 +46,8 @@ def index(
 ):
     """Index the vault into the local sqlite-vec database."""
     config = load_config(vault, backend)
-    stats = Retriever(config).index(rebuild=rebuild)
+    typer.echo(f"indexing {config.vault_path} ...")
+    stats = Retriever(config).index(rebuild=rebuild, on_progress=_progress_bar)
     typer.echo(
         f"indexed {stats.files} files ({stats.changed_files} changed), "
         f"{stats.chunks} chunks ({stats.embedded_chunks} embedded)"

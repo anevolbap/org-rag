@@ -4,7 +4,7 @@
 ;; Version: 0.1.0
 ;; Package-Requires: ((emacs "27.1"))
 ;; Keywords: org, search, rag
-;; URL: https://github.com/pablovena/org-rag
+;; URL: https://github.com/anevolbap/org-rag
 
 ;;; Commentary:
 

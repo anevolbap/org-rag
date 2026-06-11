@@ -33,13 +33,33 @@
 
 (defconst org-rag--buffer "*org-rag*")
 
+(defvar org-rag--vault-cache nil
+  "Vault path as resolved by the CLI; computed once per session.")
+
+(defun org-rag--executable ()
+  "`org-rag-executable' with ~ expanded; bare names stay PATH lookups."
+  (if (string-match-p "/" org-rag-executable)
+      (expand-file-name org-rag-executable)
+    org-rag-executable))
+
+(defun org-rag--resolved-vault ()
+  "The vault directory: `org-rag-vault', or what the CLI config resolves."
+  (or org-rag-vault
+      org-rag--vault-cache
+      (setq org-rag--vault-cache
+            (with-temp-buffer
+              (call-process (org-rag--executable) nil t nil "config")
+              (goto-char (point-min))
+              (when (re-search-forward "^vault_path = \\(.+\\)$" nil t)
+                (match-string 1))))))
+
 (defun org-rag--run (subcommand question &rest extra-args)
   "Run org-rag SUBCOMMAND on QUESTION with EXTRA-ARGS; show the result."
   (let* ((args (append (list subcommand question)
                        (when org-rag-vault
                          (list "--vault" (expand-file-name org-rag-vault)))
                        extra-args))
-         (vault (or org-rag-vault ""))
+         (vault (or (org-rag--resolved-vault) ""))
          (buffer (get-buffer-create org-rag--buffer)))
     (with-current-buffer buffer
       (let ((inhibit-read-only t))
@@ -47,7 +67,7 @@
         (org-mode)
         (insert (format "#+title: org-rag %s\n\n* %s\n\n" subcommand question))
         (insert (with-temp-buffer
-                  (apply #'call-process org-rag-executable nil t nil args)
+                  (apply #'call-process (org-rag--executable) nil t nil args)
                   (buffer-string)))
         (org-rag--linkify vault)
         (goto-char (point-min)))
